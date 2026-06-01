@@ -288,14 +288,8 @@ async function logout() {
   document.getElementById('adm-pass').value = '';
   enterStore();
 }
-function syncStoreLogo() {
-  const ring = document.getElementById('store-logo-el');
-  ring.innerHTML = '<span class="s-logo-ph">🐟</span>';
-}
-function syncAdminLogo() {
-  const ring = document.getElementById('adm-logo-ring');
-  ring.innerHTML = '<span class="admin-logo-ring-ph">🐟</span>';
-}
+function syncStoreLogo() { /* logo definida no HTML */ }
+function syncAdminLogo() { /* logo definida no HTML */ }
 
 /* =============================================
    STORE — TABS
@@ -401,6 +395,7 @@ function renderCarrinho() {
   cEmpty.style.display = 'none';
   cFull.style.display  = 'block';
   renderDeliveryOptions();
+  renderPayInfoPanel(S.payMethod);
 
   const list = document.getElementById('cart-list');
   list.innerHTML = '';
@@ -526,7 +521,122 @@ function selPay(el, m, ctx) {
     if (tw) tw.style.display = m === 'dinheiro' ? 'block' : 'none';
   } else {
     S.payMethod = m;
+    renderPayInfoPanel(m);
   }
+}
+
+const PIX_KEY = '21973254935';
+
+function renderPayInfoPanel(m) {
+  const panel = document.getElementById('pay-info-panel');
+  if (!panel) return;
+
+  if (m === 'dinheiro') {
+    panel.innerHTML = `
+      <div class="pay-info-box pay-info-dinheiro">
+        <span style="font-size:28px">💵</span>
+        <div>
+          <div style="font-weight:700;font-size:14px">Pague na loja</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">Leve o dinheiro trocado na hora da retirada.</div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (m === 'pix') {
+    const total = S.carrinho.reduce((s,x) => s + x.preco * x.qty, 0)
+                + (S.deliveryMode === 'entrega' ? S.taxaEntrega : 0);
+    panel.innerHTML = `
+      <div class="pay-info-box pay-info-pix">
+        <div class="pix-header">
+          <span style="font-size:22px">📱</span>
+          <div>
+            <div style="font-weight:700;font-size:14px">Pague via PIX</div>
+            <div style="font-size:12px;color:var(--muted)">Escaneie o QR code ou copie a chave</div>
+          </div>
+        </div>
+        <div id="pix-qrcode-wrap" style="display:flex;justify-content:center;margin:12px 0"></div>
+        <div class="pix-key-row">
+          <span class="pix-key-label">Chave PIX</span>
+          <div class="pix-key-val">
+            <span id="pix-key-text">${PIX_KEY}</span>
+            <button class="pix-copy-btn" onclick="copyPix()"><i class="ti ti-copy"></i> Copiar</button>
+          </div>
+        </div>
+        <div style="text-align:center;font-size:13px;font-weight:700;color:var(--blue);margin-top:8px">
+          Total: R$ ${total.toFixed(2).replace('.',',')}
+        </div>
+        <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:4px">
+          Após o pagamento, clique em "Confirmar pedido"
+        </div>
+      </div>`;
+    // Gera QR code
+    setTimeout(() => {
+      const wrap = document.getElementById('pix-qrcode-wrap');
+      if (wrap && window.QRCode) {
+        wrap.innerHTML = '';
+        new QRCode(wrap, {
+          text: `00020126330014BR.GOV.BCB.PIX0111${PIX_KEY}52040000530398654${String(total.toFixed(2)).length.toString().padStart(2,'0')}${total.toFixed(2)}5802BR5924PEIXARIA PAI E FILHO6009BELFORD RO6304`,
+          width: 160, height: 160,
+          colorDark: '#0d2137', colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    }, 100);
+    return;
+  }
+
+  if (m === 'debito' || m === 'credito') {
+    const label = m === 'debito' ? 'Débito' : 'Crédito';
+    panel.innerHTML = `
+      <div class="pay-info-box pay-info-card">
+        <div class="card-header-row">
+          <span style="font-size:22px">💳</span>
+          <div>
+            <div style="font-weight:700;font-size:14px">Cartão de ${label}</div>
+            <div style="font-size:12px;color:var(--muted)">Dados para finalizar</div>
+          </div>
+        </div>
+        <div class="card-form">
+          <div class="form-f">
+            <label>Número do cartão</label>
+            <input type="text" id="card-num" placeholder="0000 0000 0000 0000" maxlength="19"
+              oninput="fmtCardNum(this)" style="letter-spacing:2px;font-family:monospace;font-size:15px"/>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="form-f">
+              <label>Validade</label>
+              <input type="text" id="card-exp" placeholder="MM/AA" maxlength="5" oninput="fmtCardExp(this)"/>
+            </div>
+            <div class="form-f">
+              <label>CVV</label>
+              <input type="text" id="card-cvv" placeholder="123" maxlength="4" inputmode="numeric"/>
+            </div>
+          </div>
+          <div class="form-f">
+            <label>Nome no cartão</label>
+            <input type="text" id="card-name" placeholder="NOME SOBRENOME" style="text-transform:uppercase"/>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:4px">
+          🔒 Seus dados não são armazenados
+        </div>
+      </div>`;
+    return;
+  }
+}
+
+function copyPix() {
+  navigator.clipboard.writeText(PIX_KEY).then(() => toast('✅ Chave PIX copiada!', 'success'));
+}
+function fmtCardNum(el) {
+  let v = el.value.replace(/\D/g,'').substring(0,16);
+  el.value = v.replace(/(.{4})/g,'$1 ').trim();
+}
+function fmtCardExp(el) {
+  let v = el.value.replace(/\D/g,'').substring(0,4);
+  if (v.length >= 3) v = v.substring(0,2) + '/' + v.substring(2);
+  el.value = v;
 }
 
 /* ─── CONFIRMAR PEDIDO ─── */
@@ -806,7 +916,7 @@ function syncDeliveryAdminCard() {
   }
 }
 
-/* ========================================
+/* =============================================
    ADMIN — PEDIDOS ATIVOS
    ============================================= */
 function filterPedidos(f, btn) {

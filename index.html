@@ -4,8 +4,12 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Peixaria Pai e Filho</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png"/>
+  <link rel="apple-touch-icon" href="favicon-192.png"/>
   <link rel="stylesheet" href="style.css"/>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 
@@ -18,7 +22,7 @@
   <header class="store-header">
     <div class="store-header-top">
       <div class="s-logo" id="store-logo-el">
-        <span class="s-logo-ph">🐟</span>
+        <img src="perfil_peixaria.png" alt="Peixaria Pai e Filho" class="s-logo-img"/>
       </div>
       <div class="s-brand">
         <h1>Peixaria Pai e Filho <span class="s-open">Aberto</span></h1>
@@ -184,6 +188,9 @@
                   </div>
                 </div>
 
+                <!-- Painel dinâmico de pagamento -->
+                <div id="pay-info-panel"></div>
+
                 <!-- Resumo -->
                 <div class="order-summary">
                   <div class="os-row">
@@ -240,7 +247,7 @@
             <div class="map-icon"><i class="ti ti-phone"></i></div>
             <dl class="map-dl">
               <dt>Contato</dt>
-              <dd>(21) 97478-0897<br>WhatsApp disponível</dd>
+              <dd>(21) 98765-4321<br>WhatsApp disponível</dd>
             </dl>
           </div>
           <div class="map-detail">
@@ -285,7 +292,7 @@
   <aside class="admin-sidebar">
     <div class="admin-logo">
       <div class="admin-logo-ring" id="adm-logo-ring">
-        <span class="admin-logo-ring-ph">🐟</span>
+        <img src="perfil_peixaria.png" alt="Peixaria Pai e Filho" class="adm-logo-img"/>
       </div>
       <h2>Pai e Filho</h2>
       <p>Painel Administrativo</p>

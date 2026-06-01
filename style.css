@@ -221,7 +221,7 @@ body {
   display: flex; align-items: center; justify-content: center;
   cursor: pointer;
 }
-.s-logo img { width: 100%; height: 100%; object-fit: cover; }
+.s-logo img, .s-logo-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .s-logo-ph { font-size: 22px; }
 .s-brand h1 {
   font-family: 'Playfair Display', serif;
@@ -614,13 +614,13 @@ body {
   border-bottom: 1px solid rgba(255,255,255,.07);
 }
 .admin-logo-ring {
-  width: 46px; height: 46px; border-radius: 50%;
+  width: 72px; height: 72px; border-radius: 50%;
   border: 2px solid var(--gold);
-  overflow: hidden; margin-bottom: 10px;
+  overflow: hidden; margin: 0 auto 10px;
   background: var(--navy2);
   display: flex; align-items: center; justify-content: center;
 }
-.admin-logo-ring img { width: 100%; height: 100%; object-fit: cover; }
+.admin-logo-ring img, .adm-logo-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .admin-logo-ring-ph { font-size: 22px; }
 .admin-logo h2 { font-family: 'Playfair Display', serif; font-size: 15px; color: white; }
 .admin-logo p  { font-size: 10px; color: var(--blue-light); margin-top: 2px; }
@@ -1150,6 +1150,89 @@ tr:hover td { background: var(--gray50); }
 @media (max-width: 600px) {
   #historico-stats { grid-template-columns: 1fr 1fr !important; }
 }
+
+/* ── PAYMENT INFO PANELS ── */
+.pay-info-box {
+  margin-top: 12px;
+  border-radius: var(--r);
+  padding: 14px 16px;
+  border: 1.5px solid var(--border);
+  background: var(--gray50);
+}
+.pay-info-dinheiro {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fffbeb;
+  border-color: #f59e0b44;
+}
+.pay-info-pix {
+  background: #f0fdf4;
+  border-color: #22c55e44;
+}
+.pix-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.pix-key-row {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  margin-top: 4px;
+}
+.pix-key-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  display: block;
+  margin-bottom: 4px;
+}
+.pix-key-val {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#pix-key-text {
+  font-family: monospace;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 1px;
+}
+.pix-copy-btn {
+  background: #22c55e;
+  color: white;
+  border: none;
+  border-radius: var(--r);
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'DM Sans', sans-serif;
+  flex-shrink: 0;
+}
+.pix-copy-btn:hover { background: #16a34a; }
+.pay-info-card {
+  background: #eff6ff;
+  border-color: #3b82f644;
+}
+.card-header-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.card-form .form-f { margin-bottom: 10px; }
+.card-form .form-f:last-child { margin-bottom: 0; }
 
 /* ── DELIVERY CONTROL CARD (admin dashboard) ── */
 .delivery-control-card {
