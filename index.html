@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Peixaria Pai e Filho</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css"/>
+</head>
+<body>
+
+<!-- ============================================================
+     SCREEN: LOJA DO CLIENTE (abre direto aqui)
+     ============================================================ -->
+<div id="screen-store" class="screen">
+
+  <!-- ── HEADER ── -->
+  <header class="store-header">
+    <div class="store-header-top">
+      <div class="s-logo" id="store-logo-el">
+        <span class="s-logo-ph">🐟</span>
+      </div>
+      <div class="s-brand">
+        <h1>Peixaria Pai e Filho <span class="s-open">Aberto</span></h1>
+        <p>Peixes Frescos Todos os Dias · Parque São José, Belford Roxo RJ · (21) 98765-4321</p>
+      </div>
+      <div class="s-nav-right">
+        <button class="s-cart-btn" onclick="storeTab('carrinho')">
+          <i class="ti ti-shopping-bag"></i> Carrinho
+          <span class="s-cart-count" id="s-cart-count" style="display:none">0</span>
+        </button>
+        <button onclick="openAdminLogin()"
+          style="background:none;border:1.5px solid rgba(255,255,255,.18);color:rgba(255,255,255,.55);
+                 border-radius:var(--r);padding:8px 12px;cursor:pointer;font-size:12px;font-weight:600;
+                 font-family:'DM Sans',sans-serif;transition:all .15s;"
+          onmouseover="this.style.color='white';this.style.borderColor='rgba(255,255,255,.45)'"
+          onmouseout="this.style.color='rgba(255,255,255,.55)';this.style.borderColor='rgba(255,255,255,.18)'">
+          <i class="ti ti-lock" style="font-size:14px"></i> Admin
+        </button>
+      </div>
+    </div>
+    <nav class="store-nav">
+      <button class="s-tab active" onclick="storeTab('cardapio',this)">
+        <i class="ti ti-fish"></i> Cardápio
+      </button>
+      <button class="s-tab" onclick="storeTab('carrinho',this)">
+        <i class="ti ti-shopping-bag"></i> Meu pedido
+      </button>
+      <button class="s-tab" onclick="storeTab('acompanhar',this)">
+        <i class="ti ti-clock"></i> Acompanhar
+      </button>
+      <button class="s-tab" onclick="storeTab('localizacao',this)">
+        <i class="ti ti-map-pin"></i> Localização
+      </button>
+    </nav>
+  </header>
+
+  <div class="store-main">
+
+    <!-- ── CARDÁPIO ── -->
+    <div id="sv-cardapio">
+      <div class="hero-banner">
+        <div class="hero-txt">
+          <h2>Fresquinho todo dia! 🐟</h2>
+          <p>Peixes e frutos do mar direto do barco para a sua mesa. Qualidade garantida, sabor incomparável.</p>
+          <div class="hero-badges">
+            <span class="h-badge"><i class="ti ti-clock" style="font-size:12px"></i> Retirada em ~15 min</span>
+            <span class="h-badge"><i class="ti ti-map-pin" style="font-size:12px"></i> Belford Roxo, RJ</span>
+            <span class="h-badge"><i class="ti ti-star" style="font-size:12px"></i> Qualidade garantida</span>
+            <span class="h-badge"><i class="ti ti-truck" style="font-size:12px"></i> Delivery disponível</span>
+          </div>
+        </div>
+      </div>
+      <div class="cat-filter" id="cat-filter"></div>
+      <div class="products-grid" id="products-grid"></div>
+    </div>
+
+    <!-- ── CARRINHO / CHECKOUT ── -->
+    <div id="sv-carrinho" style="display:none">
+
+      <!-- Tela de sucesso após confirmar -->
+      <div id="cart-success-view" style="display:none">
+        <div class="success-wrap">
+          <div class="suc-icon">🎉</div>
+          <p style="font-size:15px;color:var(--muted)">Pedido confirmado!</p>
+          <div class="suc-num" id="suc-num">#001</div>
+          <p id="suc-delivery-info" style="font-size:13px;color:var(--muted);margin-top:6px"></p>
+          <div class="track-bar">
+            <div class="tb-step">
+              <div class="tb-dot done" id="td1"><i class="ti ti-check" style="font-size:13px"></i></div>
+              <div class="tb-lbl">Recebido</div>
+            </div>
+            <div class="tb-step">
+              <div class="tb-dot" id="td2"><i class="ti ti-flame" style="font-size:13px"></i></div>
+              <div class="tb-lbl">Preparando</div>
+            </div>
+            <div class="tb-step">
+              <div class="tb-dot" id="td3"><i class="ti ti-package" style="font-size:13px"></i></div>
+              <div class="tb-lbl">Pronto</div>
+            </div>
+            <div class="tb-step">
+              <div class="tb-dot" id="td4"><i class="ti ti-check-circle" style="font-size:13px"></i></div>
+              <div class="tb-lbl">Entregue</div>
+            </div>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-top:4px">Acompanhe o status na aba <strong>Acompanhar</strong></p>
+          <button class="confirm-btn" style="max-width:220px;margin:16px auto 0" onclick="newOrder()">
+            <i class="ti ti-plus"></i> Novo pedido
+          </button>
+        </div>
+      </div>
+
+      <!-- Tela principal do carrinho -->
+      <div id="cart-main-view">
+        <p class="page-title">Meu pedido</p>
+
+        <!-- Carrinho vazio -->
+        <div id="cart-empty" class="cart-empty-st">
+          <i class="ti ti-shopping-bag"></i>
+          <p>Seu carrinho está vazio.</p>
+          <button class="cart-empty-st a" onclick="storeTab('cardapio')">← Ver cardápio</button>
+        </div>
+
+        <!-- Carrinho com itens -->
+        <div id="cart-full" style="display:none">
+          <div class="cart-wrap">
+
+            <!-- Lista de itens -->
+            <div>
+              <div class="cart-list" id="cart-list"></div>
+            </div>
+
+            <!-- Painel de finalização -->
+            <div>
+              <div class="order-panel">
+                <div class="op-title">
+                  <i class="ti ti-receipt" style="font-size:18px;color:var(--blue)"></i>
+                  Finalizar pedido
+                </div>
+
+                <!-- Retirada ou Entrega -->
+                <p style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin-bottom:8px;">Como deseja receber?</p>
+                <div id="delivery-options-wrap"></div>
+
+                <!-- Dados do cliente (só pede na hora do pedido) -->
+                <div class="form-f">
+                  <label>Seu nome *</label>
+                  <input type="text" id="f-nome" placeholder="Ex: João Silva"/>
+                </div>
+                <div class="form-f">
+                  <label>WhatsApp</label>
+                  <input type="text" id="f-tel" placeholder="(21) 9 0000-0000"/>
+                </div>
+
+                <!-- Endereço — só aparece se "Entrega" -->
+                <div class="form-f" id="addr-wrap" style="display:none">
+                  <label>Endereço de entrega *</label>
+                  <input type="text" id="f-addr" placeholder="Rua, número, bairro"/>
+                </div>
+
+                <div class="form-f">
+                  <label>Observação</label>
+                  <input type="text" id="f-obs" placeholder="Ex: tilápia sem escama, bem limpa..."/>
+                </div>
+
+                <!-- Pagamento -->
+                <p style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin-bottom:8px;">Forma de pagamento</p>
+                <div class="pay-methods">
+                  <div class="pay-m sel" onclick="selPay(this,'dinheiro')">
+                    <span class="pay-m-icon">💵</span>
+                    <div class="pay-m-label">Dinheiro</div>
+                  </div>
+                  <div class="pay-m" onclick="selPay(this,'pix')">
+                    <span class="pay-m-icon">📱</span>
+                    <div class="pay-m-label">PIX</div>
+                  </div>
+                  <div class="pay-m" onclick="selPay(this,'debito')">
+                    <span class="pay-m-icon">💳</span>
+                    <div class="pay-m-label">Débito</div>
+                  </div>
+                  <div class="pay-m" onclick="selPay(this,'credito')">
+                    <span class="pay-m-icon">💎</span>
+                    <div class="pay-m-label">Crédito</div>
+                  </div>
+                </div>
+
+                <!-- Resumo -->
+                <div class="order-summary">
+                  <div class="os-row">
+                    <span>Subtotal</span>
+                    <span id="os-sub">R$ 0,00</span>
+                  </div>
+                  <div class="os-delivery">
+                    <span>Entrega</span>
+                    <span id="os-delivery">Grátis</span>
+                  </div>
+                  <div class="os-total">
+                    <span>Total</span>
+                    <span id="os-total">R$ 0,00</span>
+                  </div>
+                </div>
+
+                <button class="confirm-btn" onclick="confirmOrder()">
+                  <i class="ti ti-check"></i> Confirmar pedido
+                </button>
+              </div>
+            </div>
+
+          </div><!-- /.cart-wrap -->
+        </div><!-- /#cart-full -->
+      </div><!-- /#cart-main-view -->
+    </div><!-- /#sv-carrinho -->
+
+    <!-- ── ACOMPANHAR ── -->
+    <div id="sv-acompanhar" style="display:none">
+      <p class="page-title">Acompanhar pedidos</p>
+      <div id="track-list"></div>
+    </div>
+
+    <!-- ── LOCALIZAÇÃO ── -->
+    <div id="sv-localizacao" style="display:none">
+      <p class="page-title">Nossa localização</p>
+      <div class="map-section">
+        <div class="map-info">
+          <div class="map-detail">
+            <div class="map-icon"><i class="ti ti-map-pin"></i></div>
+            <dl class="map-dl">
+              <dt>Endereço</dt>
+              <dd>Estrada Aníbal da Mota, 507<br>Parque São José · Belford Roxo, RJ<br>CEP 26190-060</dd>
+            </dl>
+          </div>
+          <div class="map-detail">
+            <div class="map-icon"><i class="ti ti-clock"></i></div>
+            <dl class="map-dl">
+              <dt>Horário de funcionamento</dt>
+              <dd>Segunda a Sábado: 6h – 18h<br>Domingo: 6h – 12h</dd>
+            </dl>
+          </div>
+          <div class="map-detail">
+            <div class="map-icon"><i class="ti ti-phone"></i></div>
+            <dl class="map-dl">
+              <dt>Contato</dt>
+              <dd>(21) 97478-0897<br>WhatsApp disponível</dd>
+            </dl>
+          </div>
+          <div class="map-detail">
+            <div class="map-icon"><i class="ti ti-truck"></i></div>
+            <dl class="map-dl">
+              <dt>Delivery</dt>
+              <dd>Raio de 5 km · + R$ 5,00<br>Pedido mínimo: R$ 30,00</dd>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Google Maps embed — Belford Roxo, RJ -->
+        <iframe
+          class="map-frame"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d58985.4!2d-43.4014!3d-22.7631!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x99824fea30a7c1%3A0x4e7b9bbf62f45c5a!2sBelford%20Roxo%2C%20RJ!5e0!3m2!1spt-BR!2sbr!4v1700000000000!5m2!1spt-BR!2sbr"
+          allowfullscreen="" loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Localização Peixaria Pai e Filho">
+        </iframe>
+
+        <div class="map-footer">
+          <a class="dir-btn"
+             href="https://maps.google.com/?q=Estrada+Anibal+da+Mota+507+Parque+Sao+Jose+Belford+Roxo+RJ"
+             target="_blank" rel="noopener">
+            <i class="ti ti-navigation" style="font-size:15px"></i>
+            Abrir no Google Maps
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /.store-main -->
+</div><!-- /#screen-store -->
+
+
+<!-- ============================================================
+     SCREEN: PAINEL ADMIN
+     ============================================================ -->
+<div id="screen-admin" class="screen">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="admin-sidebar">
+    <div class="admin-logo">
+      <div class="admin-logo-ring" id="adm-logo-ring">
+        <span class="admin-logo-ring-ph">🐟</span>
+      </div>
+      <h2>Pai e Filho</h2>
+      <p>Painel Administrativo</p>
+    </div>
+
+    <nav class="admin-nav">
+      <div class="admin-nav-group">Principal</div>
+      <div class="admin-nav-item active" onclick="adminPanel('dashboard',this)">
+        <i class="ti ti-dashboard"></i><span>Dashboard</span>
+      </div>
+      <div class="admin-nav-item" onclick="adminPanel('pedidos',this)">
+        <i class="ti ti-list"></i><span>Pedidos</span>
+        <span class="nav-badge" id="nav-badge-pedidos" style="display:none">0</span>
+      </div>
+      <div class="admin-nav-item" onclick="adminPanel('historico',this)">
+        <i class="ti ti-history"></i><span>Histórico</span>
+      </div>
+      <div class="admin-nav-item" onclick="adminPanel('pagamento',this)">
+        <i class="ti ti-credit-card"></i><span>Pagamento</span>
+      </div>
+
+      <div class="admin-nav-group">Catálogo</div>
+      <div class="admin-nav-item" onclick="adminPanel('produtos',this)">
+        <i class="ti ti-fish"></i><span>Produtos</span>
+      </div>
+      <div class="admin-nav-item" onclick="adminPanel('estoque',this)">
+        <i class="ti ti-package"></i><span>Estoque</span>
+      </div>
+    </nav>
+
+    <div class="admin-footer">
+      <button class="logout-btn" onclick="logout()">
+        <i class="ti ti-logout" style="font-size:18px"></i>
+        <span>Sair</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── CONTEÚDO PRINCIPAL ── -->
+  <div class="admin-content">
+    <div class="admin-topbar">
+      <h1 id="admin-page-title">Dashboard</h1>
+      <span style="font-size:12px;color:var(--muted)" id="admin-date"></span>
+      <button class="btn-sec" onclick="enterStore()" style="padding:7px 14px;font-size:12px;">
+        <i class="ti ti-arrow-left" style="font-size:14px"></i> Voltar à loja
+      </button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="ap-dashboard" class="admin-panel active">
+      <div class="metrics-row">
+        <div class="metric-box blue">
+          <div class="metric-label">Pedidos</div>
+          <div class="metric-val" id="m-pedidos">0</div>
+          <div class="metric-sub">Total de pedidos</div>
+          <i class="ti ti-list metric-icon"></i>
+        </div>
+        <div class="metric-box green">
+          <div class="metric-label">Faturamento</div>
+          <div class="metric-val" id="m-fat">R$0</div>
+          <div class="metric-sub">Pedidos pagos</div>
+          <i class="ti ti-currency-dollar metric-icon"></i>
+        </div>
+        <div class="metric-box amber">
+          <div class="metric-label">Pendentes</div>
+          <div class="metric-val" id="m-pend">0</div>
+          <div class="metric-sub">Aguardando preparo</div>
+          <i class="ti ti-clock metric-icon"></i>
+        </div>
+        <div class="metric-box red">
+          <div class="metric-label">Estoque baixo</div>
+          <div class="metric-val" id="m-est">0</div>
+          <div class="metric-sub">Abaixo do mínimo</div>
+          <i class="ti ti-alert-triangle metric-icon"></i>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div>
+          <div class="sec-head"><h2>Últimos pedidos</h2></div>
+          <div id="dash-pedidos"></div>
+        </div>
+        <div>
+          <div class="sec-head"><h2>Estoque crítico</h2></div>
+          <div id="dash-estoque"></div>
+        </div>
+      </div>
+
+      <!-- Controle de Delivery -->
+      <div class="delivery-control-card" id="delivery-control-card">
+        <div class="dcc-left">
+          <div class="dcc-icon" id="dcc-icon">🛵</div>
+          <div>
+            <div class="dcc-title">Delivery</div>
+            <div class="dcc-sub" id="dcc-sub">Disponível para os clientes</div>
+          </div>
+        </div>
+        <div class="dcc-right">
+          <span class="dcc-status" id="dcc-status">Ativo</span>
+          <label class="toggle-switch" style="width:48px;height:26px">
+            <input type="checkbox" id="delivery-toggle-admin" checked onchange="toggleDelivery(this.checked)"/>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- PEDIDOS -->
+    <div id="ap-pedidos" class="admin-panel">
+      <div class="sec-head" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <h2>Pedidos Ativos</h2>
+        <button class="btn-sec btn-danger" onclick="limparPedidos()" style="font-size:12px;padding:7px 14px;">
+          <i class="ti ti-trash"></i> Limpar lista
+        </button>
+      </div>
+      <div class="pedidos-filter">
+        <button class="pf-btn active" onclick="filterPedidos('todos',this)">Todos</button>
+        <button class="pf-btn" onclick="filterPedidos('pendente',this)">Pendentes</button>
+        <button class="pf-btn" onclick="filterPedidos('preparo',this)">Em preparo</button>
+        <button class="pf-btn" onclick="filterPedidos('pronto',this)">Prontos</button>
+      </div>
+      <div id="admin-pedidos-list"></div>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div id="ap-historico" class="admin-panel">
+      <div class="sec-head" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <h2>Histórico de Pedidos</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-sec" onclick="exportarHistorico()" style="font-size:12px;padding:7px 14px;">
+            <i class="ti ti-download"></i> Exportar CSV
+          </button>
+          <button class="btn-sec btn-danger" onclick="limparHistorico()" style="font-size:12px;padding:7px 14px;">
+            <i class="ti ti-trash"></i> Limpar tudo
+          </button>
+        </div>
+      </div>
+
+      <!-- Estatísticas rápidas -->
+      <div id="historico-stats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px"></div>
+
+      <!-- Filtros + busca -->
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
+        <div class="pedidos-filter" style="flex:1;min-width:280px">
+          <button class="hf-btn pf-btn active" onclick="filterHistorico('todos',this)">Todos</button>
+          <button class="hf-btn pf-btn" onclick="filterHistorico('pendente',this)">Pendentes</button>
+          <button class="hf-btn pf-btn" onclick="filterHistorico('preparo',this)">Preparo</button>
+          <button class="hf-btn pf-btn" onclick="filterHistorico('pronto',this)">Prontos</button>
+          <button class="hf-btn pf-btn" onclick="filterHistorico('entregue',this)">Entregues</button>
+          <button class="hf-btn pf-btn" onclick="filterHistorico('cancelado',this)">Cancelados</button>
+        </div>
+        <input
+          type="search"
+          placeholder="🔍 Buscar cliente, pedido ou produto..."
+          oninput="searchHistorico(this.value)"
+          style="flex:1;min-width:200px;max-width:320px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;background:var(--gray50);"
+        />
+      </div>
+
+      <div id="historico-list"></div>
+    </div>
+
+    <!-- PAGAMENTO -->
+    <div id="ap-pagamento" class="admin-panel">
+      <div class="pag-layout">
+
+        <!-- Coluna esquerda: listas -->
+        <div>
+          <div class="pag-card">
+            <div class="pag-card-title">
+              <i class="ti ti-receipt" style="font-size:18px;color:var(--blue)"></i>
+              Aguardando pagamento
+            </div>
+            <div id="pag-lista-pend"></div>
+          </div>
+
+          <div class="pag-card" style="margin-top:16px">
+            <div class="pag-card-title">
+              <i class="ti ti-check-circle" style="font-size:18px;color:var(--green)"></i>
+              Pagamentos recebidos
+            </div>
+            <div id="pag-lista-pagos"></div>
+            <div class="pag-total-row">
+              <span>Total do dia</span>
+              <span id="pag-total-dia">R$ 0,00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna direita: registrar pagamento -->
+        <div>
+          <div class="pag-card">
+            <div class="pag-card-title">
+              <i class="ti ti-credit-card" style="font-size:18px;color:var(--blue)"></i>
+              Registrar pagamento
+            </div>
+
+            <div class="form-f">
+              <label>Pedido</label>
+              <select id="pag-select"><option value="">Selecione...</option></select>
+            </div>
+
+            <div class="form-f">
+              <label>Forma de pagamento</label>
+            </div>
+            <div class="pay-methods" style="margin-bottom:14px">
+              <div class="pay-m sel" onclick="selPay(this,'dinheiro','adm')">
+                <span class="pay-m-icon">💵</span>
+                <div class="pay-m-label">Dinheiro</div>
+              </div>
+              <div class="pay-m" onclick="selPay(this,'pix','adm')">
+                <span class="pay-m-icon">📱</span>
+                <div class="pay-m-label">PIX</div>
+              </div>
+              <div class="pay-m" onclick="selPay(this,'debito','adm')">
+                <span class="pay-m-icon">💳</span>
+                <div class="pay-m-label">Débito</div>
+              </div>
+              <div class="pay-m" onclick="selPay(this,'credito','adm')">
+                <span class="pay-m-icon">💎</span>
+                <div class="pay-m-label">Crédito</div>
+              </div>
+            </div>
+
+            <!-- Troco (só dinheiro) -->
+            <div id="troco-wrap" style="display:block">
+              <div class="form-f">
+                <label>Valor recebido (R$)</label>
+                <input type="number" id="pag-recebido" placeholder="0.00" oninput="calcTroco()"/>
+              </div>
+              <div style="background:var(--gray50);border:1px solid var(--border);border-radius:var(--r);
+                          padding:10px 12px;display:flex;justify-content:space-between;
+                          font-size:13px;margin-bottom:12px;">
+                <span style="color:var(--muted)">Troco:</span>
+                <span id="troco-val" style="font-weight:700">R$ 0,00</span>
+              </div>
+            </div>
+
+            <button class="btn-primary"
+              style="width:100%;justify-content:center;padding:12px;font-size:14px"
+              onclick="registrarPag()">
+              <i class="ti ti-check"></i> Confirmar pagamento
+            </button>
+
+            <!-- Resumo por forma de pagamento -->
+            <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px">
+              <p style="font-size:11px;font-weight:700;color:var(--muted);
+                        margin-bottom:10px;letter-spacing:.4px;text-transform:uppercase">
+                Resumo por forma
+              </p>
+              <div class="metodo-detail" id="pag-resumo"></div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /.pag-layout -->
+    </div><!-- /#ap-pagamento -->
+
+    <!-- PRODUTOS -->
+    <div id="ap-produtos" class="admin-panel">
+      <div class="sec-head">
+        <h2>Cardápio de produtos</h2>
+        <button class="btn-primary" onclick="openModal()">
+          <i class="ti ti-plus"></i> Adicionar produto
+        </button>
+      </div>
+
+      <!-- Barra de busca + filtros -->
+      <div class="prod-toolbar">
+        <div class="prod-search-wrap">
+          <i class="ti ti-search prod-search-icon"></i>
+          <input type="text" id="prod-search" class="prod-search-input" placeholder="Buscar produto..." oninput="renderProdutosTable()"/>
+        </div>
+        <div class="prod-cat-pills" id="prod-cat-pills"></div>
+        <div class="prod-filter-right">
+          <select id="prod-sort" class="prod-sort-sel" onchange="renderProdutosTable()">
+            <option value="nome">Ordenar: Nome A-Z</option>
+            <option value="nome-desc">Nome Z-A</option>
+            <option value="preco">Menor preço</option>
+            <option value="preco-desc">Maior preço</option>
+            <option value="estoque">Menos estoque</option>
+            <option value="estoque-desc">Mais estoque</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="prod-count-row">
+        <span id="prod-count-label" style="font-size:12px;color:var(--muted)"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Foto</th>
+              <th>Produto</th>
+              <th>Categoria</th>
+              <th>Preço</th>
+              <th>Unidade</th>
+              <th>Estoque</th>
+              <th>Visível</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="produtos-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ESTOQUE -->
+    <div id="ap-estoque" class="admin-panel">
+      <div class="sec-head">
+        <h2>Controle de estoque</h2>
+        <button class="btn-primary" onclick="openModal()">
+          <i class="ti ti-plus"></i> Novo produto
+        </button>
+      </div>
+      <div class="estoque-grid" id="estoque-grid"></div>
+    </div>
+
+  </div><!-- /.admin-content -->
+</div><!-- /#screen-admin -->
+
+
+<!-- ============================================================
+     MODAL — LOGIN ADMIN (overlay flutuante)
+     ============================================================ -->
+<div class="admin-login-overlay" id="admin-login-overlay">
+  <div class="admin-login-box">
+    <button class="admin-close-btn" onclick="closeAdminLogin()">
+      <i class="ti ti-x"></i>
+    </button>
+    <h2>🔐 Área do Administrador</h2>
+    <p>Informe suas credenciais para acessar o painel</p>
+
+    <div class="login-field">
+      <label>E-mail</label>
+      <input type="email" id="adm-user" placeholder="seu@email.com" autocomplete="username"/>
+    </div>
+    <div class="login-field">
+      <label>Senha</label>
+      <input type="password" id="adm-pass" placeholder="••••••" autocomplete="current-password"/>
+    </div>
+
+    <button class="login-btn" onclick="loginAdmin()">
+      Entrar no painel →
+    </button>
+    <div class="login-err" id="adm-err">Usuário ou senha incorretos</div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     MODAL — ADICIONAR / EDITAR PRODUTO
+     ============================================================ -->
+<div class="modal-bg" id="modal-add">
+  <div class="modal-box">
+    <div class="modal-title">
+      <span id="modal-title-text">Adicionar produto</span>
+      <button class="modal-close" onclick="closeModal()">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+
+    <!-- Foto -->
+    <div class="form-f">
+      <label>Foto do produto</label>
+      <div class="img-drop" id="img-drop">
+        <i class="ti ti-camera" style="font-size:22px"></i>
+        Clique para adicionar foto
+        <input type="file" id="img-file" accept="image/*" onchange="previewImg(this)" style="display:none"/>
+      </div>
+    </div>
+
+    <!-- Campos em grid 2 colunas -->
+    <div class="form-grid2">
+      <div class="form-f">
+        <label>Nome *</label>
+        <input type="text" id="m-nome" placeholder="Ex: Tilápia"/>
+      </div>
+      <div class="form-f">
+        <label>Categoria</label>
+        <select id="m-cat">
+          <option>Peixes</option>
+          <option>Frutos do Mar</option>
+          <option>Outros</option>
+        </select>
+      </div>
+      <div class="form-f">
+        <label>Preço (R$) *</label>
+        <input type="number" id="m-preco" placeholder="0.00" step="0.50" min="0"/>
+      </div>
+      <div class="form-f">
+        <label>Unidade</label>
+        <select id="m-unit">
+          <option>kg</option>
+          <option>un</option>
+          <option>filé</option>
+          <option>dúzia</option>
+        </select>
+      </div>
+      <div class="form-f">
+        <label>Estoque inicial</label>
+        <input type="number" id="m-estoque" placeholder="0" step="0.5" min="0"/>
+      </div>
+      <div class="form-f">
+        <label>Estoque mínimo</label>
+        <input type="number" id="m-min" placeholder="2" step="0.5" min="0"/>
+      </div>
+    </div>
+
+    <div class="form-f">
+      <label>Descrição</label>
+      <input type="text" id="m-desc" placeholder="Ex: Fresca do dia, inteira ou em filé"/>
+    </div>
+
+    <div class="form-f" style="display:flex;align-items:center;gap:10px;padding:10px 0">
+      <label class="toggle-switch">
+        <input type="checkbox" id="m-ativo" checked/>
+        <span class="toggle-slider"></span>
+      </label>
+      <span style="font-size:13px;font-weight:600;color:var(--text)">Produto visível no cardápio</span>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-sec" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" onclick="saveProduto()">
+        <i class="ti ti-check"></i> Salvar produto
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL PEDIDO ADMIN -->
+<div class="modal-bg" id="modal-pedido">
+  <div class="modal-box" style="max-width:520px">
+    <div class="modal-title">
+      <span id="mp-title">Detalhes do Pedido</span>
+      <button class="modal-close" onclick="closePedidoModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div style="margin-bottom:20px"><div class="track-bar" id="mp-track-bar" style="padding:16px 8px;background:var(--gray50);border-radius:var(--r);border:1px solid var(--border)"></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div class="pag-card" style="padding:12px;margin:0"><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Cliente</div><div style="font-size:15px;font-weight:700" id="mp-cliente">—</div><div style="font-size:12px;color:var(--muted);margin-top:2px" id="mp-tel">—</div></div>
+      <div class="pag-card" style="padding:12px;margin:0"><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Entrega</div><div style="font-size:13px;font-weight:700" id="mp-delivery-type">—</div><div style="font-size:12px;color:var(--muted);margin-top:2px" id="mp-addr">—</div></div>
+    </div>
+    <div class="pag-card" style="padding:12px;margin-bottom:12px"><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Itens do pedido</div><div id="mp-itens"></div></div>
+    <div id="mp-obs-wrap" class="pag-card" style="padding:12px;margin-bottom:12px;display:none"><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Observação / Ponto de referência</div><div style="font-size:13px" id="mp-obs"></div></div>
+    <div class="pag-card" style="padding:12px;margin-bottom:16px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--muted)">Subtotal</span><span id="mp-sub">—</span></div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--muted)">Entrega</span><span id="mp-taxa">—</span></div><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;border-top:1px solid var(--border);padding-top:8px;margin-top:4px"><span>Total</span><span id="mp-total" style="color:var(--blue)">—</span></div><div style="margin-top:8px;font-size:12px;display:flex;align-items:center;gap:6px"><span style="color:var(--muted)">Pagamento:</span><span id="mp-metodo" style="font-weight:600">—</span><span id="mp-pago-badge" style="margin-left:auto;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px"></span></div><div style="margin-top:6px;font-size:11px;color:var(--muted)">📅 <span id="mp-data-hora">—</span></div><div style="margin-top:4px;font-size:11px;color:var(--muted)" id="mp-tempo-est"></div></div>
+    <div style="display:flex;gap:8px" id="mp-actions"></div>
+  </div>
+</div>
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<!-- ── SCRIPTS ── -->
+<script src="app.js"></script>
+
+</body>
+</html>
